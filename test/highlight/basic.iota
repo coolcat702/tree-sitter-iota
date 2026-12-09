@@ -1,0 +1,38 @@
+module Main |=
+# <- keyword.import
+#      ^ module
+#           ^ operator
+
+import std/str.iota
+# <- keyword.import
+#      ^ string.special.path
+
+let double : Int -> Int = @ x -> mul 2 x;;
+# <- keyword
+#   ^ function
+#            ^ type.builtin
+#                         ^ keyword.function
+#                           ^ variable.parameter
+#                                ^ function.call
+#                                    ^ number
+
+type Maybe a = Nil + Val a;
+# <- keyword
+#    ^ type.definition
+#          ^ variable.parameter
+#              ^ type
+
+let first : List a -> Maybe a
+#   ^ function
+#           ^ type
+    = @ ? List:Cons (x * _) -> Maybe:Val x
+#     ^ keyword.conditional
+#       ^ keyword.conditional
+#         ^ module
+#             ^ constructor
+#                        ^ variable.builtin
+#                                   ^ constructor
+    ;
+;
+# a comment
+# <- comment

@@ -1,0 +1,201 @@
+==================
+variable
+==================
+
+let x : Int = 20;
+
+---
+
+(source_file
+  (binding
+    (identifier)
+    (identifier)
+    (integer)))
+
+==================
+function with a lambda
+==================
+
+let f
+    : Int -> Int
+    = @ x -> mul 2 x;
+;
+
+---
+
+(source_file
+  (binding
+    (identifier)
+    (arrow_type
+      (identifier)
+      (identifier))
+    (lambda
+      (identifier)
+      (application
+        (application
+          (identifier)
+          (integer))
+        (identifier)))))
+
+==================
+several parameters
+==================
+
+let add3 : Int -> Int -> Int -> Int = @a, b, c -> add a (add b c);;
+
+---
+
+(source_file
+  (binding
+    (identifier)
+    (arrow_type
+      (identifier)
+      (arrow_type
+        (identifier)
+        (arrow_type
+          (identifier)
+          (identifier))))
+    (lambda
+      (identifier)
+      (identifier)
+      (identifier)
+      (application
+        (application
+          (identifier)
+          (identifier))
+        (parenthesized_expression
+          (application
+            (application
+              (identifier)
+              (identifier))
+            (identifier)))))))
+
+==================
+with clauses
+==================
+
+let collatz
+    : Int -> Int
+    = fork (cond even) half next
+& even
+    : Int -> Bool
+    = eq 0 ~ flip mod 2
+& half
+    : Int -> Int
+    = flip div 2
+;
+
+---
+
+(source_file
+  (binding
+    (identifier)
+    (arrow_type
+      (identifier)
+      (identifier))
+    (application
+      (application
+        (application
+          (identifier)
+          (parenthesized_expression
+            (application
+              (identifier)
+              (identifier))))
+        (identifier))
+      (identifier))
+    (with_clause
+      (identifier)
+      (arrow_type
+        (identifier)
+        (identifier))
+      (compose_expression
+        (application
+          (identifier)
+          (integer))
+        (application
+          (application
+            (identifier)
+            (identifier))
+          (integer))))
+    (with_clause
+      (identifier)
+      (arrow_type
+        (identifier)
+        (identifier))
+      (application
+        (application
+          (identifier)
+          (identifier))
+        (integer)))))
+
+==================
+generic parameters and constraints
+==================
+
+let my_add (a : MyAddable) : a -> a -> a = class_add;
+let both (a : Showable, Eqable) (f : Type -> Type) (0 n : Nat) : a -> a = id;
+
+---
+
+(source_file
+  (binding
+    (identifier)
+    (type_parameter
+      (identifier)
+      (identifier))
+    (arrow_type
+      (identifier)
+      (arrow_type
+        (identifier)
+        (identifier)))
+    (identifier))
+  (binding
+    (identifier)
+    (type_parameter
+      (identifier)
+      (identifier)
+      (identifier))
+    (type_parameter
+      (identifier)
+      (arrow_type
+        (identifier)
+        (identifier)))
+    (type_parameter
+      (integer)
+      (identifier)
+      (identifier))
+    (arrow_type
+      (identifier)
+      (identifier))
+    (identifier)))
+
+==================
+undefined body
+==================
+
+let x : Int = _;
+
+---
+
+(source_file
+  (binding
+    (identifier)
+    (identifier)
+    (hole)))
+
+==================
+comments
+==================
+
+# a comment
+let x : Int = 1; # trailing
+
+---
+
+(source_file
+  (comment)
+  (binding
+    (identifier)
+    (identifier)
+    (integer))
+  (comment))

@@ -1,0 +1,21 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - name: The committed parser matches grammar.js
+        run: |
+          npx tree-sitter generate
+          git diff --exit-code -- src
+      - name: Corpus and highlight tests
+        run: npx tree-sitter test

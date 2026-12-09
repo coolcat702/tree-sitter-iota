@@ -1,0 +1,92 @@
+==================
+module without a closing semicolon
+==================
+
+module Math |=
+
+export my_add
+let my_add : Int -> Int -> Int = add;
+
+---
+
+(source_file
+  (module_declaration
+    (module_name)
+    (export_declaration
+      (identifier))
+    (binding
+      (identifier)
+      (arrow_type
+        (identifier)
+        (arrow_type
+          (identifier)
+          (identifier)))
+      (identifier))))
+
+==================
+several closed modules
+==================
+
+module Math |=
+    export my_add
+    let my_add : Int = 1;
+;
+
+module Constants |=
+    export pi
+    let pi : Float = 3.14159;
+;
+
+---
+
+(source_file
+  (module_declaration
+    (module_name)
+    (export_declaration
+      (identifier))
+    (binding
+      (identifier)
+      (identifier)
+      (integer)))
+  (module_declaration
+    (module_name)
+    (export_declaration
+      (identifier))
+    (binding
+      (identifier)
+      (identifier)
+      (float))))
+
+==================
+imports and exports
+==================
+
+module Main |=
+
+import std/str.iota
+import utils/mod.iota
+import * std/prelude.iota
+import Math:my_add as my_add
+export my_add
+export Math
+
+---
+
+(source_file
+  (module_declaration
+    (module_name)
+    (import_declaration
+      (file_path))
+    (import_declaration
+      (file_path))
+    (import_declaration
+      (module_name))
+    (import_declaration
+      (qualified_identifier
+        (module_name)
+        (qualified_segment))
+      (identifier))
+    (export_declaration
+      (identifier))
+    (export_declaration
+      (identifier))))

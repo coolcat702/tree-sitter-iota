@@ -1,0 +1,210 @@
+==================
+sum and product types
+==================
+
+type List a = Nil + Cons (a * List a);
+type Bool = False + True;
+
+---
+
+(source_file
+  (type_definition
+    (type_name)
+    (type_parameter
+      (identifier))
+    (sum_type
+      (identifier)
+      (application
+        (identifier)
+        (parenthesized_expression
+          (product_expression
+            (identifier)
+            (application
+              (identifier)
+              (identifier)))))))
+  (type_definition
+    (type_name)
+    (sum_type
+      (identifier)
+      (identifier))))
+
+==================
+alias
+==================
+
+type String = List Char;
+
+---
+
+(source_file
+  (type_definition
+    (type_name)
+    (application
+      (identifier)
+      (identifier))))
+
+==================
+arrow and dependent types
+==================
+
+let append a n m : Vec n a -> Vec m a -> Vec (Nat:add n m) a = _;
+let id2 : (0 a : Type) -> a -> a = _;
+let pair : (n : Nat) * Vec n Int = _;
+
+---
+
+(source_file
+  (binding
+    (identifier)
+    (type_parameter
+      (identifier))
+    (type_parameter
+      (identifier))
+    (type_parameter
+      (identifier))
+    (arrow_type
+      (application
+        (application
+          (identifier)
+          (identifier))
+        (identifier))
+      (arrow_type
+        (application
+          (application
+            (identifier)
+            (identifier))
+          (identifier))
+        (application
+          (application
+            (identifier)
+            (parenthesized_expression
+              (application
+                (application
+                  (qualified_identifier
+                    (module_name)
+                    (qualified_segment))
+                  (identifier))
+                (identifier))))
+          (identifier))))
+    (hole))
+  (binding
+    (identifier)
+    (pi_type
+      (binder
+        (integer)
+        (identifier)
+        (identifier))
+      (arrow_type
+        (identifier)
+        (identifier)))
+    (hole))
+  (binding
+    (identifier)
+    (sigma_type
+      (binder
+        (identifier)
+        (identifier))
+      (application
+        (application
+          (identifier)
+          (identifier))
+        (identifier)))
+    (hole)))
+
+==================
+indexed family with result types
+==================
+
+type Vec (n : Nat) a = Nil : Vec 0 a + Cons (a * Vec n a) : Vec (Nat:Succ n) a
+;
+
+---
+
+(source_file
+  (type_definition
+    (type_name)
+    (type_parameter
+      (identifier)
+      (identifier))
+    (type_parameter
+      (identifier))
+    (gadt_sum
+      (gadt_alternative
+        (identifier)
+        (application
+          (application
+            (identifier)
+            (integer))
+          (identifier)))
+      (gadt_alternative
+        (application
+          (identifier)
+          (parenthesized_expression
+            (product_expression
+              (identifier)
+              (application
+                (application
+                  (identifier)
+                  (identifier))
+                (identifier)))))
+        (application
+          (application
+            (identifier)
+            (parenthesized_expression
+              (application
+                (qualified_identifier
+                  (module_name)
+                  (qualified_segment))
+                (identifier))))
+          (identifier))))))
+
+==================
+class and instance
+==================
+
+class Showable a |=
+    let show : a -> String;
+;
+
+instance Showable String |=
+    let show : String -> String = id;
+;
+
+instance Showable (List a) |=
+    let show : List a -> String = _;
+;
+
+---
+
+(source_file
+  (class_definition
+    (type_name)
+    (identifier)
+    (binding
+      (identifier)
+      (arrow_type
+        (identifier)
+        (identifier))))
+  (instance_definition
+    (identifier)
+    (identifier)
+    (binding
+      (identifier)
+      (arrow_type
+        (identifier)
+        (identifier))
+      (identifier)))
+  (instance_definition
+    (identifier)
+    (parenthesized_expression
+      (application
+        (identifier)
+        (identifier)))
+    (binding
+      (identifier)
+      (arrow_type
+        (application
+          (identifier)
+          (identifier))
+        (identifier))
+      (hole))))

@@ -1,0 +1,152 @@
+==================
+literal and wildcard patterns
+==================
+
+let safe_div : Float -> Float -> Float
+    = @ ? _, 0.0 -> 0.0
+        ? x, y   -> div x y
+    ;
+;
+
+---
+
+(source_file
+  (binding
+    (identifier)
+    (arrow_type
+      (identifier)
+      (arrow_type
+        (identifier)
+        (identifier)))
+    (match_expression
+      (match_clause
+        (hole)
+        (float)
+        (float))
+      (match_clause
+        (identifier)
+        (identifier)
+        (application
+          (application
+            (identifier)
+            (identifier))
+          (identifier))))))
+
+==================
+constructor patterns
+==================
+
+let get : Either a b -> Maybe b
+    = @ ? Either:Right x -> Maybe:Val x
+        ? Either:Left _  -> Maybe:Nil
+    ;
+;
+
+---
+
+(source_file
+  (binding
+    (identifier)
+    (arrow_type
+      (application
+        (application
+          (identifier)
+          (identifier))
+        (identifier))
+      (application
+        (identifier)
+        (identifier)))
+    (match_expression
+      (match_clause
+        (constructor_pattern
+          (qualified_identifier
+            (module_name)
+            (qualified_segment))
+          (identifier))
+        (application
+          (qualified_identifier
+            (module_name)
+            (qualified_segment))
+          (identifier)))
+      (match_clause
+        (constructor_pattern
+          (qualified_identifier
+            (module_name)
+            (qualified_segment))
+          (hole))
+        (qualified_identifier
+          (module_name)
+          (qualified_segment))))))
+
+==================
+product and sum patterns
+==================
+
+let f = @ ? (a * b * c) -> a ? (+ x) -> x ? (y +) -> y ? List:Cons (x * xs) -> x ;;
+
+---
+
+(source_file
+  (binding
+    (identifier)
+    (match_expression
+      (match_clause
+        (product_pattern
+          (identifier)
+          (identifier)
+          (identifier))
+        (identifier))
+      (match_clause
+        (sum_pattern
+          (identifier))
+        (identifier))
+      (match_clause
+        (sum_pattern
+          (identifier))
+        (identifier))
+      (match_clause
+        (constructor_pattern
+          (qualified_identifier
+            (module_name)
+            (qualified_segment))
+          (product_pattern
+            (identifier)
+            (identifier)))
+        (identifier)))))
+
+==================
+type-level patterns need no qualifier
+==================
+
+type Plus (a : Nat) (b : Nat) : Nat = @ ? Zero, b -> b ? Succ a, b -> Succ (Plus a b) ;;
+
+---
+
+(source_file
+  (type_definition
+    (type_name)
+    (type_parameter
+      (identifier)
+      (identifier))
+    (type_parameter
+      (identifier)
+      (identifier))
+    (identifier)
+    (match_expression
+      (match_clause
+        (identifier)
+        (identifier)
+        (identifier))
+      (match_clause
+        (application_pattern
+          (identifier)
+          (identifier))
+        (identifier)
+        (application
+          (identifier)
+          (parenthesized_expression
+            (application
+              (application
+                (identifier)
+                (identifier))
+              (identifier))))))))

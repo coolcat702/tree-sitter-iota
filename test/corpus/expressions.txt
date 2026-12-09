@@ -1,0 +1,263 @@
+==================
+application
+==================
+
+let x = f a (g b) c;
+
+---
+
+(source_file
+  (binding
+    (identifier)
+    (application
+      (application
+        (application
+          (identifier)
+          (identifier))
+        (parenthesized_expression
+          (application
+            (identifier)
+            (identifier))))
+      (identifier))))
+
+==================
+composition is right-associative
+==================
+
+let x = f ~ g ~ h;
+
+---
+
+(source_file
+  (binding
+    (identifier)
+    (compose_expression
+      (identifier)
+      (compose_expression
+        (identifier)
+        (identifier)))))
+
+==================
+forward and reverse apply
+==================
+
+let x = f < g < h;
+let y = xs > map f > filter p;
+
+---
+
+(source_file
+  (binding
+    (identifier)
+    (forward_application
+      (identifier)
+      (forward_application
+        (identifier)
+        (identifier))))
+  (binding
+    (identifier)
+    (pipe_expression
+      (pipe_expression
+        (identifier)
+        (application
+          (identifier)
+          (identifier)))
+      (application
+        (identifier)
+        (identifier)))))
+
+==================
+pair binds between composition and forward apply
+==================
+
+let x = f ~ g * h < y;
+
+---
+
+(source_file
+  (binding
+    (identifier)
+    (forward_application
+      (product_expression
+        (compose_expression
+          (identifier)
+          (identifier))
+        (identifier))
+      (identifier))))
+
+==================
+sections
+==================
+
+let a = f ~;
+let b = ~ g;
+let c = comp ~ (*);
+let d = (~);
+let e = a *;
+let f = * b;
+
+---
+
+(source_file
+  (binding
+    (identifier)
+    (compose_expression
+      (identifier)))
+  (binding
+    (identifier)
+    (compose_expression
+      (identifier)))
+  (binding
+    (identifier)
+    (compose_expression
+      (identifier)
+      (parenthesized_expression
+        (product_expression))))
+  (binding
+    (identifier)
+    (parenthesized_expression
+      (compose_expression)))
+  (binding
+    (identifier)
+    (product_expression
+      (identifier)))
+  (binding
+    (identifier)
+    (product_expression
+      (identifier))))
+
+==================
+lists and strings
+==================
+
+let xs = [1, 2, 3];
+let e = [];
+let s = "hello\n\x41\u{1F600} world";
+let c = 'a';
+let n = '\n';
+
+---
+
+(source_file
+  (binding
+    (identifier)
+    (list
+      (integer)
+      (integer)
+      (integer)))
+  (binding
+    (identifier)
+    (nil))
+  (binding
+    (identifier)
+    (string
+      (string_content)
+      (escape_sequence)
+      (escape_sequence)
+      (escape_sequence)
+      (string_content)))
+  (binding
+    (identifier)
+    (character))
+  (binding
+    (identifier)
+    (character)))
+
+==================
+numbers
+==================
+
+let a = 42;
+let b = -7;
+let c = 3.14;
+let d = .5;
+
+---
+
+(source_file
+  (binding
+    (identifier)
+    (integer))
+  (binding
+    (identifier)
+    (integer))
+  (binding
+    (identifier)
+    (float))
+  (binding
+    (identifier)
+    (float)))
+
+==================
+qualified names
+==================
+
+let a = Maybe:Val 3;
+let b = Utils:Math:my_add 2 2;
+let c = Str:len < "abc";
+
+---
+
+(source_file
+  (binding
+    (identifier)
+    (application
+      (qualified_identifier
+        (module_name)
+        (qualified_segment))
+      (integer)))
+  (binding
+    (identifier)
+    (application
+      (application
+        (qualified_identifier
+          (module_name)
+          (qualified_segment)
+          (qualified_segment))
+        (integer))
+      (integer)))
+  (binding
+    (identifier)
+    (forward_application
+      (qualified_identifier
+        (module_name)
+        (qualified_segment))
+      (string
+        (string_content)))))
+
+==================
+nested lambda and match
+==================
+
+let f = @ x -> @ y -> add x y;;;
+let g = @ ? [] -> 0 ? List:Cons (x * _) -> x ;;
+
+---
+
+(source_file
+  (binding
+    (identifier)
+    (lambda
+      (identifier)
+      (lambda
+        (identifier)
+        (application
+          (application
+            (identifier)
+            (identifier))
+          (identifier)))))
+  (binding
+    (identifier)
+    (match_expression
+      (match_clause
+        (nil)
+        (integer))
+      (match_clause
+        (constructor_pattern
+          (qualified_identifier
+            (module_name)
+            (qualified_segment))
+          (product_pattern
+            (identifier)
+            (hole)))
+        (identifier)))))
