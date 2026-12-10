@@ -1,5 +1,64 @@
 [
   {
+    "type": "and_pattern",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "application_pattern",
+          "named": true
+        },
+        {
+          "type": "character",
+          "named": true
+        },
+        {
+          "type": "constructor_pattern",
+          "named": true
+        },
+        {
+          "type": "float",
+          "named": true
+        },
+        {
+          "type": "hole",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "integer",
+          "named": true
+        },
+        {
+          "type": "nil",
+          "named": true
+        },
+        {
+          "type": "parenthesized_pattern",
+          "named": true
+        },
+        {
+          "type": "product_pattern",
+          "named": true
+        },
+        {
+          "type": "string",
+          "named": true
+        },
+        {
+          "type": "sum_pattern",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "application",
     "named": true,
     "fields": {
@@ -1686,6 +1745,10 @@
         "required": true,
         "types": [
           {
+            "type": "and_pattern",
+            "named": true
+          },
+          {
             "type": "application_pattern",
             "named": true
           },
@@ -1905,6 +1968,10 @@
       "multiple": false,
       "required": true,
       "types": [
+        {
+          "type": "and_pattern",
+          "named": true
+        },
         {
           "type": "application_pattern",
           "named": true
@@ -2355,6 +2422,10 @@
       "required": true,
       "types": [
         {
+          "type": "and_pattern",
+          "named": true
+        },
+        {
           "type": "application_pattern",
           "named": true
         },
@@ -2597,6 +2668,10 @@
       "multiple": false,
       "required": true,
       "types": [
+        {
+          "type": "and_pattern",
+          "named": true
+        },
         {
           "type": "application_pattern",
           "named": true
@@ -3344,6 +3419,10 @@
   },
   {
     "type": "\"",
+    "named": false
+  },
+  {
+    "type": "$",
     "named": false
   },
   {
