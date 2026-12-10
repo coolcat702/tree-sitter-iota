@@ -27,6 +27,7 @@ With [lazy.nvim](https://github.com/folke/lazy.nvim):
         require("nvim-treesitter.parsers").iota = {
           install_info = {
             url = "https://github.com/coolcat702/tree-sitter-iota",
+            branch = "master",
             queries = "queries",
           },
         }

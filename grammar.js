@@ -303,6 +303,16 @@ export default grammar({
     // ------------------------------------------------------------------ patterns
 
     _pattern: $ => choice(
+      $.and_pattern
+      $._conjunct
+    ),
+
+    and_pattern: $ => seq)(
+      $._conjunct,
+      repeate1(seq('$', $._conjunct)),
+    )
+
+    _conjunct: $ => choice(
       $.constructor_pattern,
       $.application_pattern,
       $._atom_pattern,
@@ -324,7 +334,7 @@ export default grammar({
     // `Maybe:Val x`, `List:Cons (x * xs)`, `Bool:True`
     constructor_pattern: $ => prec.right(seq(
       field('constructor', $.qualified_identifier),
-      optional(field('argument', $._pattern)),
+      optional(field('argument', $._conjunct)),
     )),
 
     // `Succ n`: constructors of type-level functions need no qualifier
