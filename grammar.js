@@ -28,8 +28,10 @@ export default grammar({
 	word: $ => $.identifier,
 
 	conflicts: $ => [
-		// `(0 n : Nat) -> T`: the 0 is a quantity, but `(0 n)` is an ordinary application
 		[$.binder, $._atom],
+		[$.implicit_binder, $._atom],
+		[$.implicit_signature],
+		[$.binding, $.type_definition],
 	],
 
 	rules: {
@@ -44,6 +46,7 @@ export default grammar({
 				$.type_definition,
 				$.class_definition,
 				$.instance_definition,
+				$.extern_declaration,
 			),
 
 		// ------------------------------------------------------------------ modules
@@ -119,6 +122,27 @@ export default grammar({
 
 		// ------------------------------------------------------------------ definitions
 
+		// `extern "lib" "symbol" let f : T = _;` and `extern type Opaque;`
+		extern_declaration: $ =>
+			seq(
+				"extern",
+				choice(
+					seq(
+						"type",
+						field(
+							"name",
+							$.qualified_identifier,
+						),
+						";",
+					),
+					seq(
+						field("library", $.string),
+						field("symbol", $.string),
+						$.binding,
+					),
+				),
+			),
+
 		binding: $ =>
 			seq(
 				"let",
@@ -170,7 +194,7 @@ export default grammar({
 
 		type_definition: $ =>
 			seq(
-				"type",
+				choice("type", "let"),
 				field(
 					"name",
 					choice(
@@ -254,10 +278,41 @@ export default grammar({
 
 		_expression: $ =>
 			choice(
+				$.implicit_signature,
 				$.arrow_type,
 				$.pi_type,
 				$.sigma_type,
 				$._sum_level,
+			),
+
+		implicit_signature: $ =>
+			seq(
+				repeat1($.implicit_binder),
+				field("result", $._expression),
+			),
+
+		implicit_binder: $ =>
+			seq(
+				"[",
+				optional(field("quantity", $.integer)),
+				field("name", $.identifier),
+				":",
+				field("kind", $.kind_expression),
+				"]",
+				"->",
+			),
+
+		kind_expression: $ =>
+			choice(
+				$.identifier,
+				seq("(", $.kind_expression, ")"),
+				prec.right(
+					seq(
+						$.identifier,
+						"->",
+						$.kind_expression,
+					),
+				),
 			),
 
 		arrow_type: $ =>
@@ -374,16 +429,7 @@ export default grammar({
 		parenthesized_expression: $ => seq("(", $._expression, ")"),
 
 		list: $ =>
-			seq(
-				"[",
-				optional(
-					seq(
-						commaSep1($._expression),
-						optional(","),
-					),
-				),
-				"]",
-			),
+			seq("[", commaSep1($._expression), optional(","), "]"),
 
 		// `@x, y -> body ;`
 		lambda: $ =>
